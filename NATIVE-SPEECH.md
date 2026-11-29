@@ -267,3 +267,21 @@ speech integrity. Laughter intensity changed by −0.00002652 at strength 0.5
 and −0.00006508 at strength 1. Both strengths missed nominal qualification.
 Calibration and held-out timing gain for this profile remain unmeasured.
 [Measured native endpoints](docs/keys23-raw8-laughter-nominal.json).
+
+## Merge trained sliders
+
+Install the shared `particle-slider-merging` package and this product. From an
+environment that supplies the core CLI, create a one-file adapter with signed
+source strengths.
+
+```sh
+particle-slider merge --model sophon-v1 --slider voice-a.pt 1 --slider voice-b.pt -0.5 --out blend.safetensors
+```
+
+For a pinned core with the original CLI, `python -m particle_slider_merging.task`
+takes the same flags after `merge`. The speech render entry accepts the resulting
+file as its RAW argument and uses the original runtime admission and placement.
+All sources must use the same native backend, model, source versions and graph.
+Every branch sees the same acoustic activation and uses its original particle
+bank and router. The render strength scales the complete sum, including its signs.
+The file contains the source weights and can be used without the original files.

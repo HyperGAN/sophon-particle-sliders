@@ -124,3 +124,30 @@ def test_unsupported_gpu_and_wrong_width_refused_before_allocation(
     opts["ema_decay"] = 0.9
     with pytest.raises(ValueError, match="EMA"):
         SessionConfig("sophon", "blocked", **opts)
+
+
+def test_registered_merge_replays_signed_native_projections(tmp_path, backend_fixture, monkeypatch):
+    task = pytest.importorskip("particle_slider_merging.task")
+    from sophon_merge import merge
+    from particle_sliders import inference
+
+    config = SessionConfig("sophon", "signed-union", **options(tmp_path))
+    paths = [tmp_path / "first.pt", tmp_path / "double.pt"]
+    with response.open_response(config) as training:
+        training.train()
+        training.export_inference(paths[0])
+        with torch.no_grad():
+            for branch in training.game.backend.slider.projections:
+                branch.lora_up.weight.mul_(2)
+        training.export_inference(paths[1])
+    out = tmp_path / "blend.safetensors"
+    task.merge("sophon-v1", list(zip(paths, [-1., .5])), out, provider=merge)
+    monkeypatch.setattr(inference, "inference_backend", lambda _: backend_fixture.INFERENCE)
+    runtime = dict(model_dir=str(tmp_path), source_dir=str(tmp_path), device="cpu")
+    with merge.open_inference(out, options=runtime, operation="response") as result:
+        off = result.response(prompt=prompt(), strength=0.)
+        on = result.response(prompt=prompt(), strength=1.)
+    torch.testing.assert_close(on, off, rtol=1e-5, atol=1e-6)
+    with open_inference(paths[0], options=runtime, backend=backend_fixture.INFERENCE,
+                        operation="response") as single:
+        assert not torch.equal(single.response(prompt=prompt(), strength=1.), off)

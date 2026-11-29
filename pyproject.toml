@@ -12,9 +12,13 @@ license = "Apache-2.0"
 dependencies = ["particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@ec1161f5d74481be3540cb0dfa63d0e8f8b54e90#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
+merge = ["particle-slider-merging>=0.2,<1"]
 native = ["transformers>=4.51,<5.20", "peft>=0.20,<0.21", "accelerate>=1.4,<2", "librosa", "soundfile", "safetensors>=0.4,<1"]
 native-speech = ["torch==2.9.1", "transformers==4.57.6", "torchaudio==2.9.1", "x-transformers==2.31.7", "einops==0.8.1", "safetensors==0.8.0", "numpy==2.2.6", "scipy>=1.11", "librosa>=0.10", "soundfile>=0.12"]
 test = ["pytest>=8"]
+
+[project.entry-points."particle_sliders.merge_backends"]
+"sophon-v1" = "sophon_merge:merge"
 
 [project.entry-points."particle_sliders.response_backends"]
 sophon = "sophon_particle_sliders.backend:TRAINING"
