@@ -47,7 +47,16 @@ def cache(options,cases,output,*,admission):
 
 def render(artifact,options,output,*,text,language='en',seed=7,strength=1.,admission):
     from .backend import open_inference
-    with open_inference(artifact,options=options,admission=admission,operation='render',output_type='audio',native_request=dict(text=text,language=language,durable_directory=str(output)))as session:
+    request = dict(options=options, operation='render', output_type='audio',
+                   native_request=dict(text=text,language=language,durable_directory=str(output)))
+    if Path(artifact).suffix == ".safetensors":
+        from sophon_merge import merge
+        from .placement import admitted
+        with admitted(admission):
+            opened = merge.open_inference(artifact, **request)
+    else:
+        opened = open_inference(artifact, admission=admission, **request)
+    with opened as session:
         if session.selection!='raw':raise ValueError('RAW inference only')
         return session.render(text=text,language=language,strength=strength,seed=seed,output_type='audio',durable_directory=str(output))
 
