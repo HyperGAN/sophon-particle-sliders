@@ -5,8 +5,16 @@ import argparse,json
 def train(config,output,*,admission,resume=None,stop_after=2):
     from .backend import open_training
     from .cache import record,file_record
-    output=Path(output);output.mkdir(parents=True,exist_ok=False)
+    horizon = config.options.get('steps', 128)
+    if type(stop_after) is not int or not 0 < stop_after <= horizon:
+        raise ValueError('explicit new stop within frozen horizon required')
+    output = Path(output)
+    if output.exists():
+        raise FileExistsError(output)
     with open_training(config,resume=resume,admission=admission)as session:
+        if session.game.completed_steps >= stop_after:
+            raise ValueError('stop must follow the restored step')
+        output.mkdir(parents=True, exist_ok=False)
         def commit():
             completed=session.game.completed_steps
             full=output/f'FULL-{completed:06d}.pt';raw=output/f'RAW-{completed:06d}.pt'
@@ -15,7 +23,6 @@ def train(config,output,*,admission,resume=None,stop_after=2):
         # Includes authentic initialized FULL0/RAW0 and all core RNG/optimizer0
         # before update1; resume saves its restored starting state without init.
         commit()
-        if type(stop_after)is not int or not session.game.completed_steps<stop_after<=config.options['steps']:raise ValueError('explicit new stop within frozen horizon required')
         session.train(stop_after=stop_after,on_step=lambda metrics:commit())
         return dict(completed_steps=session.game.completed_steps,automatic_continuation=False,effect_or_quality_qualified=False)
 
@@ -23,6 +30,16 @@ def cache(options,cases,output,*,admission):
     from .native import NativeRuntime
     from .cache import build_cache
     from .placement import admitted
+    cases = list(cases)
+    if len(cases) < 2:
+        raise ValueError('at least two matched native speech cases required')
+    for case in cases:
+        if not isinstance(case, dict) or set(case) != {'neutral', 'positive', 'language'}:
+            raise ValueError('literal matched native speech case fields required')
+        if (case['language'] not in ('en', 'zh', 'ja') or
+                any(not isinstance(case[key], str) or not case[key].strip() for key in ('neutral', 'positive')) or
+                case['neutral'] == case['positive']):
+            raise ValueError('distinct neutral and positive speech with supported language required')
     with admitted(admission):
         runtime=NativeRuntime(options)
         try:return build_cache(runtime,cases,output)
