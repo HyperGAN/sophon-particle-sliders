@@ -3,7 +3,7 @@
 The `sophon_speech` backend produces original Sophon speech through its full
 64-layer BF16 base, frozen tag adapter and original E2/HiFT decoder. It trains
 the added reg branch, critic and 128×4 bank on full 5120-coordinate native acoustic
-responses using ParticleGAN 0.11.1/core 0.15.2. All model-weight EMA is disabled.
+responses using the stock Unified v17 recipe in ParticleGAN 0.16.0. All model-weight EMA is disabled.
 The older tagged-text backends and their checkpoints remain separate. See the
 [speech attribution and historical notice scope](NOTICE-SPEECH.md).
 
@@ -17,7 +17,7 @@ string, configuration flag or generic training command is insufficient.
 
 Install the package's `native-speech` extra in your owned environment. This
 captured profile additionally checks exact core API bytes from
-[`ec1161f5d74481be3540cb0dfa63d0e8f8b54e90`](https://github.com/HyperGAN/particle-sliders/tree/ec1161f5d74481be3540cb0dfa63d0e8f8b54e90),
+[`317e0c1c1a234db5d440ab3fad97f50b62e0a04b`](https://github.com/HyperGAN/particle-sliders/tree/317e0c1c1a234db5d440ab3fad97f50b62e0a04b),
 not just a compatible version label. Its locks are
 [current_core.json](src/sophon_speech/current_core.json),
 [upstream.json](src/sophon_speech/upstream.json) and
@@ -31,7 +31,7 @@ Provide the source, base/tag and speech roots through `source_dir`,
 `base_model_dir` and `speech_model_dir`. The lock lists 35 original files; the
 library validates their whole sizes/hashes. No weights are bundled here.
 
-The runtime requires Torch 2.9.1, Transformers 4.57.6, Torchaudio 2.9.1,
+The runtime requires Torch 2.13.0, Transformers 4.57.6, Torchaudio 2.11.1,
 x-transformers 2.31.7, einops 0.8.1, safetensors 0.8.0 and NumPy 2.2.6. It also
 records the installed SciPy, librosa and soundfile versions. RAW identity includes
 the actual runtime metadata, so an environment satisfying the extra is not by
@@ -92,8 +92,8 @@ cache FileRecord (`cache_file`, `cache_bytes`, `cache_sha256`):
 {
   "source_profile": "sophon-original-speech-reg5120-engine-v1",
   "initialization_policy": "sophon-speech-fresh-Kaiming-QR-zeroUP-bankR2std01-v1",
-  "pg_version": "0.11.1",
-  "pg_source_profile": "release-0.11.1",
+  "pg_version": "0.16.0",
+  "pg_source_profile": "release-0.16.0",
   "penalty_input_domain": "continuous",
   "ema_decay": null,
   "rank": 8,

@@ -20,8 +20,8 @@ def current_options(tmp_path):
     (tmp_path/'base/config.json').write_text('{"text_config":{"hidden_size":32}}')
     (tmp_path/'rows.jsonl').write_text('matched fixture rows')
     return dict(options(tmp_path), source_profile=SOURCE_PROFILE,
-        initialization_policy=INITIALIZATION_POLICY, pg_version='0.11.1',
-        pg_source_profile='release-0.11.1', penalty_input_domain='continuous')
+        initialization_policy=INITIALIZATION_POLICY, pg_version='0.16.0',
+        pg_source_profile='release-0.16.0', penalty_input_domain='continuous')
 
 
 def test_actual_current_core_source_identity():
@@ -45,6 +45,9 @@ def test_new_fresh_full_resume_raw_and_initializer_boundary(tmp_path, monkeypatc
     with current.open_training(config) as full:
         n=full.game.backend
         assert full.game.signature['penalty_input_domain']=='continuous'
+        assert full.game.recipe.critic_formulation == 'unified_v17'
+        assert full.game.recipe.optimizer_family == 'unified_v17_equil'
+        assert full.game.recipe.ema_decay == 0.0
         assert all(torch.count_nonzero(p.lora_up.weight)==0 and torch.count_nonzero(p.lora_down.weight)>0 for p in n.slider.projections)
         assert all(not p.requires_grad and p.grad is None for p in n.model.parameters())
         receipt=deepcopy(n.fresh_initialization)

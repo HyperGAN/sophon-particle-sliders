@@ -1,6 +1,6 @@
 """A declared new original-speech runtime candidate, not old text qualification."""
 from importlib import metadata
-REQUIRED=dict(torch='2.9.1',transformers='4.57.6',torchaudio='2.9.1',**{'x-transformers':'2.31.7'},einops='0.8.1',safetensors='0.8.0',numpy='2.2.6')
+REQUIRED=dict(torch='2.13.0',transformers='4.57.6',torchaudio='2.11.1',**{'x-transformers':'2.31.7'},einops='0.8.1',safetensors='0.8.0',numpy='2.2.6')
 def identity():
     result={}
     for name,expected in REQUIRED.items():
