@@ -24,7 +24,14 @@ def train(config,output,*,admission,resume=None,stop_after=2):
         # before update1; resume saves its restored starting state without init.
         commit()
         session.train(stop_after=stop_after,on_step=lambda metrics:commit())
-        return dict(completed_steps=session.game.completed_steps,automatic_continuation=False,effect_or_quality_qualified=False)
+        completed = session.game.completed_steps
+    return dict(
+        status='completed' if completed == horizon else 'checkpointed',
+        completed_steps=completed,
+        target_steps=horizon,
+        automatic_continuation=False,
+        effect_or_quality_qualified=False,
+    )
 
 def cache(options,cases,output,*,admission):
     from .native import NativeRuntime

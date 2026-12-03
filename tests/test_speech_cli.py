@@ -38,8 +38,17 @@ def test_training_uses_default_horizon_and_checks_resume_before_writing(monkeypa
         yield session
     monkeypatch.setattr(backend, 'open_training', open_session)
     output = tmp_path / 'first'
-    assert cli.train(config, output, admission=None, stop_after=1)['completed_steps'] == 1
+    checkpointed = cli.train(config, output, admission=None, stop_after=1)
+    assert checkpointed == dict(
+        status='checkpointed', completed_steps=1, target_steps=128,
+        automatic_continuation=False, effect_or_quality_qualified=False,
+    )
     assert sorted(p.name for p in output.glob('COMMIT-*')) == ['COMMIT-000000.json', 'COMMIT-000001.json']
     with pytest.raises(ValueError, match='follow the restored step'):
         cli.train(config, tmp_path / 'resume', admission=None, resume={}, stop_after=1)
     assert not (tmp_path / 'resume').exists()
+    config.options['steps'] = 2
+    completed = cli.train(config, tmp_path / 'resume', admission=None, resume={}, stop_after=2)
+    assert completed['status'] == 'completed'
+    assert completed['completed_steps'] == completed['target_steps'] == 2
+    assert not completed['effect_or_quality_qualified']

@@ -1,13 +1,16 @@
 """New profile only; authored for a future admitted current-core CPU run."""
 from copy import deepcopy
+import json
 import math
+import sys
 import pytest
 import torch
 from conftest import options, native, rows
-from particle_sliders.lifecycle import SessionConfig
+from particle_sliders.lifecycle import SessionConfig, read_packet
 from particle_sliders.inference import open_inference
 from test_lifecycle import equal
 from sophon_particle_sliders import current_backend as current
+from sophon_particle_sliders import current_cli
 from sophon_particle_sliders.current_contract import (
     INITIALIZATION_POLICY, SOURCE_PROFILE, rate_overrides, validate_installed_core)
 
@@ -51,14 +54,28 @@ def test_new_fresh_full_resume_raw_and_initializer_boundary(tmp_path, monkeypatc
         assert all(group['lr']==.006 for group in full.game.opt_d.param_groups)
         full.train();expected=full.checkpoint()
         assert full.ema.values is None
-    with current.open_training(config) as split:
-        split.train(stop_after=2);packet=split.checkpoint()
+    config_path = tmp_path / 'config.json'
+    config_path.write_text(json.dumps(config.as_dict()))
+    split = tmp_path / 'split'
+    args = ['sophon-slider', 'train', '--config', str(config_path)]
+    monkeypatch.setattr(sys, 'argv', args + ['--out', str(split), '--stop-after', '2'])
+    current_cli.main()
+    stopped = json.loads((split / 'run.json').read_text())
+    assert stopped['status'] == 'checkpointed'
+    assert (stopped['completed_steps'], stopped['target_steps']) == (2, 4)
+
     import sophon_particle_sliders.fresh_initialization as initialization
     monkeypatch.setattr(initialization,'initialize_fresh_components',lambda *a,**kw: pytest.fail('fresh initializer during restore/inference'))
-    with current.open_training(config,resume=packet) as resumed:
-        assert resumed.game.completed_steps==2
-        resumed.train();equal(expected,resumed.checkpoint())
-        artifact=resumed.export_inference()
+    resumed = tmp_path / 'resumed'
+    monkeypatch.setattr(sys, 'argv', args + [
+        '--out', str(resumed), '--resume', str(split / 'training.pt'),
+    ])
+    current_cli.main()
+    finished = json.loads((resumed / 'run.json').read_text())
+    assert finished['status'] == 'completed'
+    assert finished['completed_steps'] == finished['target_steps'] == 4
+    equal(expected, read_packet(resumed / 'training.pt'))
+    artifact = resumed / 'adapter-v2.pt'
     monkeypatch.setattr(current,'read_rows',lambda *a,**kw: pytest.fail('inference read teacher rows'))
     with open_inference(artifact,backend=current.INFERENCE,options=dict(model_dir=str(tmp_path),source_dir=str(tmp_path),device='cpu'),operation='response') as session:
         assert session.selection=='raw'

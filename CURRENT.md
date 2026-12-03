@@ -92,6 +92,8 @@ The shared core owns actual updates, both optimizers, bank, all RNG and exact
 FULL resume. All fresh configs use `ema_decay:null`; weight EMA and non-RAW
 selection are refused. Changing options/cohort/source requires new work, not
 retagging old packets. The original declared total horizon is retained on resume.
+The CLI writes `run.json` after closing the training session. Its `status` is
+`checkpointed` below the recorded `target_steps` and `completed` at the horizon.
 
 ## Finished text from a RAW artifact
 

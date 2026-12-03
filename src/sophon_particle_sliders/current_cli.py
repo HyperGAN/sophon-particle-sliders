@@ -26,9 +26,18 @@ def main():
         session.train(stop_after=a.stop_after)
         session.checkpoint(a.out/'training.pt')
         session.export_inference(a.out/'adapter-v2.pt', selection='raw')
-        atomic_json(a.out/'run.json', dict(config=config.as_dict(),
-            completed_steps=session.game.completed_steps, resumed_from=None if a.resume is None else str(a.resume),
-            selection='raw', model_weight_EMA=None, pretrained_quality_qualified=False))
+        completed = session.game.completed_steps
+        target = session.game.recipe.total_steps
+    atomic_json(a.out/'run.json', dict(
+        config=config.as_dict(),
+        status='completed' if completed == target else 'checkpointed',
+        completed_steps=completed,
+        target_steps=target,
+        resumed_from=None if a.resume is None else str(a.resume),
+        selection='raw',
+        model_weight_EMA=None,
+        pretrained_quality_qualified=False,
+    ))
 
 
 if __name__ == '__main__':main()

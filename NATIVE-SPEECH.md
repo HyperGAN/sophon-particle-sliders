@@ -122,7 +122,10 @@ official critic penalty; it does not load the full trunk just to replay teachers
 
 The train wrapper durably saves FULL/RAW/COMMIT for its starting state and every
 new update. Keep the frozen `steps=128` horizon when stopping at 32 or restoring
-later; `stop_after` is an explicit new stopping budget. RAW is inference-only.
+later. `stop_after` sets the stopping budget. Once the training session closes,
+the returned `status` is `checkpointed` below the recorded `target_steps` and
+`completed` at the horizon. Acoustic qualification requires its own measurements.
+Use RAW for inference.
 FULL resume requires its exact configuration, including saved paths/cache;
 relocating the package does not migrate those configuration paths. Never rerun
 completed updates, searches, cache rows or initializers to recreate an example.
