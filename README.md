@@ -18,8 +18,8 @@ requires a live scheduler owner. The captured speech result predates this
 source migration.
 
 Install this checkout with `python -m pip install '.[native,test]'` for the
-current text profile. Core 0.15.2 and ParticleGAN 0.11.1 are resolved from
-project metadata. [Scoped initialization and tagged native text](CURRENT.md)
+current text profile. Core 0.16.0 and ParticleGAN 0.16.0 are resolved from
+project metadata. Fresh training uses stock Unified v17. [Scoped initialization and tagged native text](CURRENT.md)
 describes the current profile. The 32B pretrained model, GPU execution,
 output quality and LR tuning remain unqualified.
 
