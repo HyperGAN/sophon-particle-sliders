@@ -3,7 +3,15 @@ from pathlib import Path
 import argparse,json
 
 def train(config,output,*,admission,resume=None,stop_after=2):
-    from .backend import open_training
+    if getattr(config, "backend", None) == "sophon_speech" and (
+        config.options.get("formulation") == "anima-2b-v2" or "source_profile" not in config.options
+    ):
+        from particle_sliders.lifecycle import SessionConfig
+        config = SessionConfig("sophon_speech_anima_v2", config.cohort, **config.options)
+    if getattr(config, "backend", None) == "sophon_speech_anima_v2":
+        from sophon_speech_v2.backend import open_training
+    else:
+        from .backend import open_training
     from .cache import record,file_record
     horizon = config.options.get('steps', 128)
     if type(stop_after) is not int or not 0 < stop_after <= horizon:
@@ -47,6 +55,9 @@ def cache(options,cases,output,*,admission):
                 any(not isinstance(case[key], str) or not case[key].strip() for key in ('neutral', 'positive')) or
                 case['neutral'] == case['positive']):
             raise ValueError('distinct neutral and positive speech with supported language required')
+    if options.get("formulation") == "anima-2b-v2" or "source_profile" not in options:
+        from sophon_speech_v2.backend import frozen_loader_options
+        options = frozen_loader_options(options)
     with admitted(admission):
         runtime=NativeRuntime(options)
         try:return build_cache(runtime,cases,output)
@@ -62,7 +73,11 @@ def render(artifact,options,output,*,text,language='en',seed=7,strength=1.,admis
         with admitted(admission):
             opened = merge.open_inference(artifact, **request)
     else:
-        opened = open_inference(artifact, admission=admission, **request)
+        from particle_sliders.inference import read_inference
+        packet = read_inference(artifact)
+        if packet["specification"]["backend"] == "sophon_speech_anima_v2":
+            from sophon_speech_v2.backend import open_inference
+        opened = open_inference(packet, admission=admission, **request)
     with opened as session:
         if session.selection!='raw':raise ValueError('RAW inference only')
         return session.render(text=text,language=language,strength=strength,seed=seed,output_type='audio',durable_directory=str(output))
