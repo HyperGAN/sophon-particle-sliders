@@ -19,6 +19,8 @@ config = SessionConfig("sophon_speech_anima_v2", "expressive-voice-v2",
 train(config, fresh_output, admission=owner, stop_after=448)
 ```
 
+The CPU fixture reproduced the trained 5120-coordinate frame bit-for-bit after RAW reload and the next update after FULL restore. A separate check using the pinned upstream talker and two BF16 Qwen3 blocks measured nonzero gradients on all eight Q/K/V/O projections. Studio deployment and a pretrained speech comparison are pending. [Native CPU receipts](docs/anima-v2-speech-native-cpu.json)
+
 The same public render command reads the RAW backend identity. For archived reg-head FULL/RAW and older thinker cohorts, retain their original training environment or install [the previous release and its pins](https://github.com/HyperGAN/sophon-particle-sliders/tree/cd19f3c8a3d1ba13830471f1699e8336eb23d093). The instructions below document that reg-head release.
 
 The `sophon_speech` backend produces original Sophon speech through its full

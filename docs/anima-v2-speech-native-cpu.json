@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-06",
+  "model": "Sophon Realtime v1",
+  "studio_status": "staged; no production dispatch",
+  "native_session": "sophon_speech_anima_v2",
+  "deployed_pretrained_runs": 0,
+  "product": {
+    "stage": "native product CPU conformance, offline, absent from Studio dispatch",
+    "pretrained": false,
+    "rendered_audio": false,
+    "repository": "HyperGAN/sophon-particle-sliders",
+    "commit": "a65551b20e4b13bbd6f733916193afe1dea17708",
+    "core": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+    "environment": {
+      "torch": "2.13.0+cu126",
+      "particlegan": "0.16.2"
+    },
+    "pg_release_wheel_sha256": "5d5fe74b8c7f3c01897544f8018885e0a91a8e243bfc1c5ea2a017c58cef20a2",
+    "native_frame_shape": [
+      1,
+      5120
+    ],
+    "critic_width": 128,
+    "bank_shape": [
+      256,
+      4
+    ],
+    "target_names": [
+      "layers.0.self_attn.q_proj.base",
+      "layers.0.self_attn.k_proj.base",
+      "layers.0.self_attn.v_proj.base",
+      "layers.0.self_attn.o_proj.base",
+      "layers.1.self_attn.q_proj.base",
+      "layers.1.self_attn.k_proj.base",
+      "layers.1.self_attn.v_proj.base",
+      "layers.1.self_attn.o_proj.base"
+    ],
+    "active_up_count": 8,
+    "held_out_metric": null,
+    "off_sha256": "994c487aacd4b09bdaaf6c2ad13dd74396b50bbd9640041b7c9ff8818800d455",
+    "on_sha256": "e8d7ae77495f66afdb00f268993328dcdc1f91ebe3043394b91df65b5cfad238",
+    "absolute_edit_rms": 8.303518552565947e-05,
+    "initial_equal_off": true,
+    "sigma": 0.15,
+    "response_scale": 1.0,
+    "completed_steps": 1,
+    "next_FULL_metrics_exact": true,
+    "RAW_frame_exact": true,
+    "RAW_sha256": "e8d7ae77495f66afdb00f268993328dcdc1f91ebe3043394b91df65b5cfad238"
+  },
+  "upstream": {
+    "stage": "official Sophon talker + LoRA + two real HF Qwen3 decoder blocks, random BF16 CPU",
+    "upstream_commit": "67fe6cfc02616cec5a5a883b063bdefd7b31fc2b",
+    "upstream_file_sha256": "e1f34c43c1832dc5ca50f6ca66ae03b37320c9e41cab41035b4ee78e1c13c2fc",
+    "product_commit": "a65551b20e4b13bbd6f733916193afe1dea17708",
+    "upstream_functions": [
+      "TalkerLT.trunk",
+      "layer_fwd_t",
+      "LoRA.forward"
+    ],
+    "source_profile": "anima-2b-v2",
+    "pretrained": false,
+    "full_64_layer_fit": false,
+    "stage_only": true,
+    "native_equal_zero_and_detach": true,
+    "native_changed_on": true,
+    "up_gradient_l1": {
+      "layers.0.self_attn.q_proj.base": 1.8605883121490479,
+      "layers.0.self_attn.k_proj.base": 1.0090084075927734,
+      "layers.0.self_attn.v_proj.base": 0.5602797865867615,
+      "layers.0.self_attn.o_proj.base": 14.528361320495605,
+      "layers.1.self_attn.q_proj.base": 5.016202926635742,
+      "layers.1.self_attn.k_proj.base": 3.298715591430664,
+      "layers.1.self_attn.v_proj.base": 0.29453372955322266,
+      "layers.1.self_attn.o_proj.base": 17.30815887451172
+    }
+  }
+}
