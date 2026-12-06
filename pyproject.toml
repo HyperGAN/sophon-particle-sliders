@@ -9,7 +9,7 @@ description = "Sophon Realtime v1 thinker responses over the shared Particle Sli
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-dependencies = ["particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core"]
+dependencies = ["particlegan==0.16.2", "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03#subdirectory=packages/particle-sliders-core"]
 
 [project.optional-dependencies]
 merge = ["particle-slider-merging>=0.2,<1"]
@@ -25,12 +25,14 @@ sophon = "sophon_particle_sliders.backend:TRAINING"
 sophon_scoped = "sophon_particle_sliders.current_backend:TRAINING"
 sophon_explicit_twogpu = "sophon_twogpu.backend:TRAINING"
 sophon_speech = "sophon_speech.backend:TRAINING"
+sophon_speech_anima_v2 = "sophon_speech_v2.backend:TRAINING"
 
 [project.entry-points."particle_sliders.inference_backends"]
 sophon = "sophon_particle_sliders.backend:INFERENCE"
 sophon_scoped = "sophon_particle_sliders.current_backend:INFERENCE"
 sophon_explicit_twogpu = "sophon_twogpu.backend:INFERENCE"
 sophon_speech = "sophon_speech.backend:INFERENCE"
+sophon_speech_anima_v2 = "sophon_speech_v2.backend:INFERENCE"
 
 [project.scripts]
 sophon-slider = "sophon_particle_sliders.current_cli:main"

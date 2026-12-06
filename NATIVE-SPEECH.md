@@ -1,5 +1,26 @@
 # Native Sophon speech: owner-supplied Python API
 
+## Fresh Anima V2 speech fits
+
+The default fresh speech formulation uses the 64-layer talker's Q, K, V and O projections, one 256×4 bank, rank 16, alpha 8 and width 96. The shared width-128 spectral-normalized paired critic treats a matched first-KF event as one position with all 5120 native acoustic features. The stock ParticleGAN 0.16.2 game applies common noise at sigma 0.15 and exports RAW weights.
+
+Use the existing cache command and keep the complete output directory. Each row includes the journal record for the neutral trunk inputs, per-layer prior keys and values, attention mask and native action state. Training runs the adapted neutral trunk from that exact event and scores the original full acoustic frame against its cached positive and neutral. The thinker and its frozen prefix remain on the original path. Production loading and synthesis use the existing owned two-GPU placement and original E2/HiFT decoder.
+
+Set the session backend to `sophon_speech_anima_v2`, or use `sophon_speech` in the public train command and omit historical profile selectors. Keep the existing local roots, placement and cache FileRecord. The optional explicit formulation is `anima-2b-v2`. For example, with the original runner's `owner` and existing matched `cache_record`:
+
+```python
+from particle_sliders.lifecycle import SessionConfig
+from sophon_speech.cli import train
+
+config = SessionConfig("sophon_speech_anima_v2", "expressive-voice-v2",
+    **local_options, cache_file=cache_record["path"], cache_bytes=cache_record["bytes"],
+    cache_sha256=cache_record["sha256"], steps=448, seed=1, batch=2,
+    lr=.00075, d_lr_mult=12., prior_lr_mult=40.)
+train(config, fresh_output, admission=owner, stop_after=448)
+```
+
+The same public render command reads the RAW backend identity. For archived reg-head FULL/RAW and older thinker cohorts, retain their original training environment or install [the previous release and its pins](https://github.com/HyperGAN/sophon-particle-sliders/tree/cd19f3c8a3d1ba13830471f1699e8336eb23d093). The instructions below document that reg-head release.
+
 The `sophon_speech` backend produces original Sophon speech through its full
 64-layer BF16 base, frozen tag adapter and original E2/HiFT decoder. It trains
 the added reg branch, critic and 128×4 bank on full 5120-coordinate native acoustic
