@@ -17,10 +17,10 @@ the historical native E2/HiFT speech run from the current source. The
 requires a live scheduler owner. The captured speech result predates this
 source migration.
 
-Install this checkout with `python -m pip install '.[native,test]'` for the
-current text profile. Core 0.16.0 and ParticleGAN 0.16.0 are resolved from
-project metadata. Fresh training uses stock Unified v17. [Scoped initialization and tagged native text](CURRENT.md)
-describes the current profile. The 32B pretrained model, GPU execution,
+Install this checkout with `python -m pip install '.[native-speech]'` for the
+Anima V2 speech profile. It uses ParticleGAN 0.17.0 and stock Unified v17.
+[Scoped initialization and tagged native text](CURRENT.md) describes the
+source-bound text profile on ParticleGAN 0.16.0. The 32B pretrained model, GPU execution,
 output quality and LR tuning remain unqualified.
 
 The `sophon` backend provides a CPU thinker hidden-response session. The
