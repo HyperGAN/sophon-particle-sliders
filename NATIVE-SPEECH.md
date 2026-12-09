@@ -2,7 +2,7 @@
 
 ## Fresh Anima V2 speech fits
 
-The default fresh speech formulation uses the 64-layer talker's Q, K, V and O projections, one 256×4 bank, rank 16, alpha 8 and width 96. The shared width-128 spectral-normalized paired critic treats a matched first-KF event as one position with all 5120 native acoustic features. The stock ParticleGAN 0.16.2 game applies common noise at sigma 0.15 and exports RAW weights.
+The default fresh speech formulation uses the 64-layer talker's Q, K, V and O projections, one 256×4 bank, rank 16, alpha 8 and width 96. The shared width-128 spectral-normalized paired critic treats a matched first-KF event as one position with all 5120 native acoustic features. The stock ParticleGAN 0.17.0 Unified v17 game applies common noise at sigma 0.15 and exports RAW weights.
 
 Use the existing cache command and keep the complete output directory. Each row includes the journal record for the neutral trunk inputs, per-layer prior keys and values, attention mask and native action state. Training runs the adapted neutral trunk from that exact event and scores the original full acoustic frame against its cached positive and neutral. The thinker and its frozen prefix remain on the original path. Production loading and synthesis use the existing owned two-GPU placement and original E2/HiFT decoder.
 
