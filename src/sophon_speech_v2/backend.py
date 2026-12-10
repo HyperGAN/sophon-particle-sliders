@@ -34,7 +34,7 @@ def frozen_loader_options(options):
     # selectors before loading the base. It creates no training game or adapter.
     return {**{k: options[k] for k in LOCAL_KEYS}, **original.DEFAULTS,
             "source_profile": original.SOURCE_PROFILE, "initialization_policy": original.INITIALIZATION_POLICY,
-            "pg_version": "0.17.0", "pg_source_profile": "release-0.17.0",
+            "pg_version": "0.16.0", "pg_source_profile": "release-0.16.0",
             "penalty_input_domain": "continuous", "ema_decay": None}
 
 

@@ -18,7 +18,7 @@ def rate_overrides(options):
     return values
 
 def validate_profile(options):
-    if any(options.get(k)!=v for k,v in dict(source_profile=SOURCE_PROFILE,initialization_policy=INITIALIZATION_POLICY,pg_version='0.17.0',pg_source_profile='release-0.17.0',penalty_input_domain='continuous').items()):raise ValueError('explicit original-speech/current engine source profile required')
+    if any(options.get(k)!=v for k,v in dict(source_profile=SOURCE_PROFILE,initialization_policy=INITIALIZATION_POLICY,pg_version='0.16.0',pg_source_profile='release-0.16.0',penalty_input_domain='continuous').items()):raise ValueError('explicit original-speech/current engine source profile required')
     if options.get('ema_decay')is not None or options.get('ema')is not None:raise ValueError('all weight EMA refused')
     if architecture(options)!=DEFAULTS:raise ValueError('full native5120, rank8/128x4, original BF16 base/FP32 heads only')
     rate_overrides(options)
