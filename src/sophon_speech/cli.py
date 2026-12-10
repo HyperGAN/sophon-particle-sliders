@@ -2,14 +2,34 @@
 from pathlib import Path
 import argparse,json
 
+# Paired speech backends by formulation: fresh fits train the joint2 winner;
+# archived anima-2b-v2 (cycle28) FULLs resume on their own byte-identical backend.
+PAIRED = {"particle-joint2-r16-v1": "sophon_speech_joint2", "anima-2b-v2": "sophon_speech_anima_v2"}
+
+
+def paired_backend(name):
+    if name == "sophon_speech_joint2":
+        from sophon_speech_v2 import joint2_backend as module
+    else:
+        from sophon_speech_v2 import backend as module
+    return module
+
+
 def train(config,output,*,admission,resume=None,stop_after=2):
     if getattr(config, "backend", None) == "sophon_speech" and (
-        config.options.get("formulation") == "anima-2b-v2" or "source_profile" not in config.options
+        config.options.get("formulation") in PAIRED or "source_profile" not in config.options
     ):
-        from particle_sliders.lifecycle import SessionConfig
-        config = SessionConfig("sophon_speech_anima_v2", config.cohort, **config.options)
-    if getattr(config, "backend", None) == "sophon_speech_anima_v2":
-        from sophon_speech_v2.backend import open_training
+        from particle_sliders.lifecycle import SessionConfig, read_packet
+        name = PAIRED[config.options.get("formulation", "particle-joint2-r16-v1")]
+        if resume is not None:
+            # A FULL resumes on the backend it was written with.
+            packet = resume if isinstance(resume, dict) else read_packet(resume)
+            saved = packet["manifest"]["config"]["backend"]
+            if saved in PAIRED.values() and "formulation" not in config.options:
+                name = saved
+        config = SessionConfig(name, config.cohort, **config.options)
+    if getattr(config, "backend", None) in PAIRED.values():
+        open_training = paired_backend(config.backend).open_training
     else:
         from .backend import open_training
     from .cache import record,file_record
@@ -55,7 +75,7 @@ def cache(options,cases,output,*,admission):
                 any(not isinstance(case[key], str) or not case[key].strip() for key in ('neutral', 'positive')) or
                 case['neutral'] == case['positive']):
             raise ValueError('distinct neutral and positive speech with supported language required')
-    if options.get("formulation") == "anima-2b-v2" or "source_profile" not in options:
+    if options.get("formulation") in PAIRED or "source_profile" not in options:
         from sophon_speech_v2.backend import frozen_loader_options
         options = frozen_loader_options(options)
     with admitted(admission):
@@ -75,8 +95,8 @@ def render(artifact,options,output,*,text,language='en',seed=7,strength=1.,admis
     else:
         from particle_sliders.inference import read_inference
         packet = read_inference(artifact)
-        if packet["specification"]["backend"] == "sophon_speech_anima_v2":
-            from sophon_speech_v2.backend import open_inference
+        if packet["specification"]["backend"] in PAIRED.values():
+            open_inference = paired_backend(packet["specification"]["backend"]).open_inference
         opened = open_inference(packet, admission=admission, **request)
     with opened as session:
         if session.selection!='raw':raise ValueError('RAW inference only')
