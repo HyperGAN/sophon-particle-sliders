@@ -15,7 +15,7 @@ dependencies = ["particlegan==0.17.0", "particle-sliders-core @ git+https://gith
 merge = ["particle-slider-merging>=0.2,<1"]
 native = ["transformers>=4.51,<5.20", "peft>=0.20,<0.21", "accelerate>=1.4,<2", "librosa", "soundfile", "safetensors>=0.4,<1"]
 native-speech = ["torch==2.13.0", "transformers==4.57.6", "torchaudio==2.11.1", "x-transformers==2.31.7", "einops==0.8.1", "safetensors==0.8.0", "numpy==2.2.6", "scipy>=1.11", "librosa>=0.10", "soundfile>=0.12"]
-test = ["pytest>=8"]
+test = ["pytest>=8", "accelerate>=1.4,<2"]
 
 [project.entry-points."particle_sliders.merge_backends"]
 "sophon-v1" = "sophon_merge:merge"
