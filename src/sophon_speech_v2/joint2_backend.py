@@ -6,14 +6,13 @@ the source of that file, so they keep loading and resuming through it.
 """
 from contextlib import contextmanager
 
-import torch
 from particle_sliders.joint2 import PG_SOURCE_PROFILE, PG_VERSION, PROFILE, JointComparatorCritic, geometry
 from particle_sliders.joint2_attachment import (
     NativeConstruction, PairedFieldRows, open_native_training, paired_native_game,
 )
-from particle_sliders.field_critic import seed_initialization_rng
 from particle_sliders.inference import InferenceBackend, InferenceBinding, native_identity
 from particle_sliders.lifecycle import Binding, Capabilities
+from particle_sliders.paired_profiles import seeded
 from particle_sliders.response import ResponseBackend, ResponseCapabilities
 
 from sophon_speech import contract as original
@@ -52,8 +51,7 @@ def train(options, *, construction):
     runtime = NativeRuntime(frozen_loader_options(options))
     try:
         devices = [0, 1] if runtime.pg_device.type == "cuda" else []
-        with torch.random.fork_rng(devices=devices):
-            seed_initialization_rng(options.get("seed", 7), devices)
+        with seeded(options.get("seed", 7), devices):
             native = TalkerResponse(runtime)
             # One matched event is one position of 5120 acoustic features. It
             # carries no memory channel, so joint2 uses its plain comparator.

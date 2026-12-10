@@ -2,9 +2,11 @@
 from pathlib import Path
 import argparse,json
 
+from particle_sliders.paired_profiles import ARCHIVED, FRESH, resume_backend
+
 # Paired speech backends by formulation: fresh fits train the joint2 winner;
 # archived anima-2b-v2 (cycle28) FULLs resume on their own byte-identical backend.
-PAIRED = {"particle-joint2-r16-v1": "sophon_speech_joint2", "anima-2b-v2": "sophon_speech_anima_v2"}
+PAIRED = {FRESH: "sophon_speech_joint2", ARCHIVED: "sophon_speech_anima_v2"}
 
 
 def paired_backend(name):
@@ -19,15 +21,9 @@ def train(config,output,*,admission,resume=None,stop_after=2):
     if getattr(config, "backend", None) == "sophon_speech" and (
         config.options.get("formulation") in PAIRED or "source_profile" not in config.options
     ):
-        from particle_sliders.lifecycle import SessionConfig, read_packet
-        name = PAIRED[config.options.get("formulation", "particle-joint2-r16-v1")]
-        if resume is not None:
-            # A FULL resumes on the backend it was written with.
-            packet = resume if isinstance(resume, dict) else read_packet(resume)
-            saved = packet["manifest"]["config"]["backend"]
-            if saved in PAIRED.values() and "formulation" not in config.options:
-                name = saved
-        config = SessionConfig(name, config.cohort, **config.options)
+        from particle_sliders.lifecycle import SessionConfig
+        # A FULL resumes on the backend it was written with.
+        config = SessionConfig(resume_backend(PAIRED, config.options, resume), config.cohort, **config.options)
     if getattr(config, "backend", None) in PAIRED.values():
         open_training = paired_backend(config.backend).open_training
     else:
