@@ -1,25 +1,25 @@
 # Native Sophon speech: owner-supplied Python API
 
-## Fresh Anima V2 speech fits
+## Fresh joint2 speech fits
 
-The default fresh speech formulation uses the 64-layer talker's Q, K, V and O projections, one 256×4 bank, rank 16, alpha 8 and width 96. The shared width-128 spectral-normalized paired critic treats a matched first-KF event as one position with all 5120 native acoustic features. The stock ParticleGAN 0.17.0 Unified v17 game applies common noise at sigma 0.15 and exports RAW weights.
+The default fresh speech formulation is `particle-joint2-r16-v1`, the current leaderboard winner, on Particle Sliders core 0.17.0. Each of the 64-layer talker's Q, K, V and O projections keeps its own rank-16 down, router and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 bank. The width-128 joint2 critic treats a matched first-KF event as one position with all 5120 native acoustic features. It reads the [candidate, target, neutral] triplet in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, so the target itself scores exactly zero. The stock ParticleGAN 0.17.0 Unified v17 game applies common noise at sigma 0.15 and exports RAW weights.
 
 Use the existing cache command and keep the complete output directory. Each row includes the journal record for the neutral trunk inputs, per-layer prior keys and values, attention mask and native action state. Training runs the adapted neutral trunk from that exact event and scores the original full acoustic frame against its cached positive and neutral. The thinker and its frozen prefix remain on the original path. Production loading and synthesis use the existing owned two-GPU placement and original E2/HiFT decoder.
 
-Set the session backend to `sophon_speech_anima_v2`, or use `sophon_speech` in the public train command and omit historical profile selectors. Keep the existing local roots, placement and cache FileRecord. The optional explicit formulation is `anima-2b-v2`. For example, with the original runner's `owner` and existing matched `cache_record`:
+Set the session backend to `sophon_speech_joint2`, or use `sophon_speech` in the public train command and omit historical profile selectors. Keep the existing local roots, placement and cache FileRecord. The optional explicit formulation is `particle-joint2-r16-v1`. Archived `anima-2b-v2` (cycle28) FULLs resume on their own `sophon_speech_anima_v2` backend, which the public train command picks from the FULL. Their RAWs render through it too. Its files stay byte-identical because archived artifacts bind their hashes. An explicit `formulation="anima-2b-v2"` still trains cycle28. For example, with the original runner's `owner` and existing matched `cache_record`:
 
 ```python
 from particle_sliders.lifecycle import SessionConfig
 from sophon_speech.cli import train
 
-config = SessionConfig("sophon_speech_anima_v2", "expressive-voice-v2",
+config = SessionConfig("sophon_speech_joint2", "expressive-voice-v2",
     **local_options, cache_file=cache_record["path"], cache_bytes=cache_record["bytes"],
     cache_sha256=cache_record["sha256"], steps=448, seed=1, batch=2,
     lr=.00075, d_lr_mult=12., prior_lr_mult=40.)
 train(config, fresh_output, admission=owner, stop_after=448)
 ```
 
-The CPU fixture reproduced the trained 5120-coordinate frame bit-for-bit after RAW reload and the next update after FULL restore. A separate check using the pinned upstream talker and two BF16 Qwen3 blocks measured nonzero gradients on all eight Q/K/V/O projections. Studio deployment and a pretrained speech comparison are pending. [Native CPU receipts](docs/anima-v2-speech-native-cpu.json)
+The CPU fixture reproduced the trained 5120-coordinate frame bit-for-bit after RAW reload and the next update after FULL restore. A separate check using the pinned upstream talker and two BF16 Qwen3 blocks measured nonzero gradients on all eight Q/K/V/O projections. Studio deployment and a pretrained speech comparison are pending. [Native CPU receipts](docs/anima-v2-speech-native-cpu.json). Those receipts predate the joint2 port and record the cycle28 formulation.
 
 The same public render command reads the RAW backend identity. For archived reg-head FULL/RAW and older thinker cohorts, retain their original training environment or install [the previous release and its pins](https://github.com/HyperGAN/sophon-particle-sliders/tree/cd19f3c8a3d1ba13830471f1699e8336eb23d093). The instructions below document that reg-head release.
 

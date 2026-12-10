@@ -18,7 +18,8 @@ requires a live scheduler owner. The captured speech result predates this
 source migration.
 
 Install this checkout with `python -m pip install '.[native-speech]'` for the
-Anima V2 speech profile. It uses ParticleGAN 0.17.0 and stock Unified v17.
+joint2 speech profile (`particle-joint2-r16-v1`). It uses Particle Sliders core 0.17.0,
+ParticleGAN 0.17.0 and stock Unified v17. Archived Anima V2 (cycle28) speech FULLs and RAWs still load.
 [Scoped initialization and tagged native text](CURRENT.md) describes the
 source-bound text profile on ParticleGAN 0.16.0. The 32B pretrained model, GPU execution,
 output quality and LR tuning remain unqualified.
