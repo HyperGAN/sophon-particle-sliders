@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-CORE_REVISION = '0f72a7fdb1364dacead7807a03224cee807d760d'
+CORE_REVISION = 'd19d573645001a4bdffebe933d79911319965d21'
 SOURCE_PROFILE = 'sophon-explicit-two-gpu-current engine-fresh-v1'
 INITIALIZATION_POLICY = 'sophon-twogpu-kaiming-RMS-QR-zero-up-bank-R2-std01-v1'
 PROTOCOL = 'sophon_scoped-explicit-two-gpu-native-audio-text-v1'
