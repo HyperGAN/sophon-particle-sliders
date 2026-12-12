@@ -1,6 +1,6 @@
 # Explicit owned two-GPU Sophon cohort
 
-`sophon_explicit_twogpu` is the explicit two-device thinker backend. It uses core 0.16.0 and ParticleGAN 0.16.0. Use the original revisions for saved FULL and RAW packets from previous cohorts.
+`sophon_explicit_twogpu` is the explicit two-device thinker backend. It uses core 0.18.0 and ParticleGAN 0.18.0. Use the original revisions for saved FULL and RAW packets from previous cohorts.
 
 The immutable official thinker/audio/tag implementation remains67fe6cf; weights remain original full local `base/` plus frozen active/unmerged `adapters/tag`. No ASR, hidden projection, quantization, offload, reduced response, automatic/balanced device map, EMA or changed PG penalty is introduced.
 
@@ -25,7 +25,7 @@ config = SessionConfig('sophon_explicit_twogpu', 'unique-new-fresh-cohort',
     model_dir='/exact/verified/original/model', source_dir='/exact/67fe/official/source',
     training_file='/exact/matched-native-audio-text.jsonl', device='cuda:1', placement=deepcopy(PLAN),
     base_precision='bfloat16', response_width=5120, rank=8, particles=128, particle_dim=4,
-    pg_version='0.16.0', pg_source_profile='release-0.16.0', penalty_input_domain='continuous',
+    pg_version='0.18.0', pg_source_profile='release-0.18.0', penalty_input_domain='continuous',
     source_profile=SOURCE_PROFILE, initialization_policy=INITIALIZATION_POLICY,
     ema_decay=None, steps=2, batch=2, seed=7,
     lr=.012, d_lr_mult=1.5, prior_lr_mult=2.5)

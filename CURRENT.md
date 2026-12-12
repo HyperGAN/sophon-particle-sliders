@@ -1,7 +1,7 @@
 # Scoped initialization and tagged native text
 
 Install this checkout in a fresh environment. It pins Particle Sliders core
-0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` and ParticleGAN 0.16.0.
+0.18.0 at `e61aea24da8bbc427b04c779f0d628afd45303ed` and ParticleGAN 0.18.0.
 The `sophon_scoped` backend keeps the official Sophon source, frozen unmerged
 tag, full thinker coordinates and continuous penalty inputs. Its packaged
 `current_core.json` checks source hashes before model loading.
@@ -12,7 +12,7 @@ records the earlier source and dependency versions.
 ## Pinned environment and CPU checks
 
 Use a new Python 3.11 or later environment. The CPU checks use Torch 2.13.0,
-ParticleGAN 0.16.0 with the stock Unified v17 recipe, NumPy 2.2.6,
+ParticleGAN 0.18.0 with the stock Unified v20 recipe, NumPy 2.2.6,
 Transformers 4.57.6, PEFT 0.20.0 and Accelerate 1.15.0. A version number alone is insufficient for the shared core: install its
 exact commit above. From this product checkout, the following uses the actual
 declared public dependencies and tested API versions:
@@ -20,8 +20,8 @@ declared public dependencies and tested API versions:
 ```sh
 python -m pip install 'setuptools==84.2.1'
 python -m pip install \
-  'particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core' \
-  'torch==2.13.0' 'particlegan==0.16.0' 'numpy==2.2.6' \
+  'particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@e61aea24da8bbc427b04c779f0d628afd45303ed#subdirectory=packages/particle-sliders-core' \
+  'torch==2.13.0' 'particlegan==0.18.0' 'numpy==2.2.6' \
   'transformers==4.57.6' 'peft==0.20.0' 'accelerate==1.15.0' \
   'librosa==0.11.0' 'soundfile==0.14.0' 'soxr==1.1.0' 'audioread==3.1.0' \
   'safetensors==0.8.0' 'tokenizers==0.22.2' 'pytest==8.4.2' '.[native,test]'

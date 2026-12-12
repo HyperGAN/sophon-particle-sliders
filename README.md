@@ -18,11 +18,11 @@ requires a live scheduler owner. The captured speech result predates this
 source migration.
 
 Install this checkout with `python -m pip install '.[native-speech]'` for the
-joint2 speech profile (`particle-joint2-r16-v1`). It uses Particle Sliders core 0.17.0,
-ParticleGAN 0.17.0 and stock Unified v17. Archived Anima V2 (cycle28) speech RAWs still load;
+joint2 speech profile (`particle-joint2-r16-v1`). It uses Particle Sliders core 0.18.0,
+ParticleGAN 0.18.0 and stock Unified v20. Archived Anima V2 (cycle28) speech RAWs still load;
 archived FULLs resume with the product revision that wrote them.
 [Scoped initialization and tagged native text](CURRENT.md) describes the
-source-bound text profile on ParticleGAN 0.16.0. The 32B pretrained model, GPU execution,
+source-bound text profile on ParticleGAN 0.18.0. The 32B pretrained model, GPU execution,
 output quality and LR tuning remain unqualified.
 
 The `sophon` backend provides a CPU thinker hidden-response session. The
