@@ -40,7 +40,7 @@ string, configuration flag or generic training command is insufficient.
 
 Install the package's `native-speech` extra in your owned environment. This
 captured profile additionally checks exact core API bytes from
-[`e61aea24da8bbc427b04c779f0d628afd45303ed`](https://github.com/HyperGAN/particle-sliders/tree/e61aea24da8bbc427b04c779f0d628afd45303ed),
+[`9700a8efb031fb0f52380578ab9a4ec8e9c1393a`](https://github.com/HyperGAN/particle-sliders/tree/9700a8efb031fb0f52380578ab9a4ec8e9c1393a),
 not just a compatible version label. Its locks are
 [current_core.json](src/sophon_speech/current_core.json),
 [upstream.json](src/sophon_speech/upstream.json) and
