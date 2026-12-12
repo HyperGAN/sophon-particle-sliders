@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-CORE_REVISION = 'd19d573645001a4bdffebe933d79911319965d21'
+CORE_REVISION = 'e61aea24da8bbc427b04c779f0d628afd45303ed'
 SOURCE_PROFILE = 'sophon-current-core-engine-fresh-scoped-init-v1'
 INITIALIZATION_POLICY = 'sophon-kaiming-RMS-QR-zero-up-bank-R2-std01-v1'
 PROTOCOL = 'sophon_scoped-tagged-audio-conditioned-thinker-and-text-v1'
@@ -36,10 +36,10 @@ def rate_overrides(options):
 def validate_profile(options):
     if (options.get('source_profile') != SOURCE_PROFILE
             or options.get('initialization_policy') != INITIALIZATION_POLICY
-            or options.get('pg_version') != '0.17.0'
-            or options.get('pg_source_profile') != 'release-0.17.0'
+            or options.get('pg_version') != '0.18.0'
+            or options.get('pg_source_profile') != 'release-0.18.0'
             or options.get('penalty_input_domain') != 'continuous'):
-        raise ValueError('explicit new Sophon PG0.17.0 fresh-init/continuous source profile required')
+        raise ValueError('explicit new Sophon PG0.18.0 fresh-init/continuous source profile required')
     if options.get('ema_decay') is not None or options.get('ema') is not None:
         raise ValueError('Scoped Sophon refuses all model-weight EMA')
     rate_overrides(options)

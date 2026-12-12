@@ -7,7 +7,7 @@ PROTOCOL='sophon-original-native-KF-reg5120-E2-HiFT24k-v1'
 INITIALIZATION_POLICY='sophon-speech-fresh-Kaiming-QR-zeroUP-bankR2std01-v1'
 WEIGHT_POLICY='raw-no-weight-EMA'
 DEFAULTS=dict(rank=8,particles=128,particle_dim=4,response_width=5120,base_precision='bfloat16')
-CORE_REVISION='d19d573645001a4bdffebe933d79911319965d21'
+CORE_REVISION='e61aea24da8bbc427b04c779f0d628afd45303ed'
 
 def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
 def file_hash(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
