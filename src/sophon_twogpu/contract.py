@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-CORE_REVISION = '9700a8efb031fb0f52380578ab9a4ec8e9c1393a'
+CORE_REVISION = '9e3a89867cf98109c0cc8e8ef7800449697bfdd9'
 SOURCE_PROFILE = 'sophon-explicit-two-gpu-current engine-fresh-v1'
 INITIALIZATION_POLICY = 'sophon-twogpu-kaiming-RMS-QR-zero-up-bank-R2-std01-v1'
 PROTOCOL = 'sophon_scoped-explicit-two-gpu-native-audio-text-v1'
@@ -36,10 +36,10 @@ def rate_overrides(options):
 def validate_profile(options):
     if (options.get('source_profile') != SOURCE_PROFILE
             or options.get('initialization_policy') != INITIALIZATION_POLICY
-            or options.get('pg_version') != '0.18.0'
-            or options.get('pg_source_profile') != 'release-0.18.0'
+            or options.get('pg_version') != '0.18.1'
+            or options.get('pg_source_profile') != 'release-0.18.1'
             or options.get('penalty_input_domain') != 'continuous'):
-        raise ValueError('explicit new Sophon PG0.18.0 fresh-init/continuous source profile required')
+        raise ValueError('explicit new Sophon PG0.18.1 fresh-init/continuous source profile required')
     if options.get('ema_decay') is not None or options.get('ema') is not None:
         raise ValueError('Scoped Sophon refuses all model-weight EMA')
     rate_overrides(options)
