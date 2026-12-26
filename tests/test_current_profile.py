@@ -6,6 +6,7 @@ import sys
 import pytest
 import torch
 from conftest import options, native, rows
+from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
 from particle_sliders.lifecycle import SessionConfig, read_packet
 from particle_sliders.inference import open_inference
 from test_lifecycle import equal
@@ -20,8 +21,8 @@ def current_options(tmp_path):
     (tmp_path/'base/config.json').write_text('{"text_config":{"hidden_size":32}}')
     (tmp_path/'rows.jsonl').write_text('matched fixture rows')
     return dict(options(tmp_path), source_profile=SOURCE_PROFILE,
-        initialization_policy=INITIALIZATION_POLICY, pg_version='0.17.0',
-        pg_source_profile='release-0.17.0', penalty_input_domain='continuous')
+        initialization_policy=INITIALIZATION_POLICY, pg_version='0.18.1',
+        pg_source_profile='release-0.18.1', penalty_input_domain='continuous')
 
 
 def test_actual_current_core_source_identity():
@@ -45,8 +46,8 @@ def test_new_fresh_full_resume_raw_and_initializer_boundary(tmp_path, monkeypatc
     with current.open_training(config) as full:
         n=full.game.backend
         assert full.game.signature['penalty_input_domain']=='continuous'
-        assert full.game.recipe.critic_formulation == 'unified_v17'
-        assert full.game.recipe.optimizer_family == 'unified_v17_equil'
+        assert full.game.recipe.critic_formulation == 'unified_v20'
+        assert full.game.recipe.optimizer_family == 'unified_v20_equil'
         assert full.game.recipe.ema_decay == 0.0
         assert all(torch.count_nonzero(p.lora_up.weight)==0 and torch.count_nonzero(p.lora_down.weight)>0 for p in n.slider.projections)
         assert all(not p.requires_grad and p.grad is None for p in n.model.parameters())
@@ -66,6 +67,8 @@ def test_new_fresh_full_resume_raw_and_initializer_boundary(tmp_path, monkeypatc
     stopped = json.loads((split / 'run.json').read_text())
     assert stopped['status'] == 'checkpointed'
     assert (stopped['completed_steps'], stopped['target_steps']) == (2, 4)
+    assert stopped['export_policy'] == EXPORT_V2 and 'export_v2' not in stopped
+    assert not (split / 'adapter-v2.pt.export-v2.json').exists()
 
     import sophon_particle_sliders.fresh_initialization as initialization
     monkeypatch.setattr(initialization,'initialize_fresh_components',lambda *a,**kw: pytest.fail('fresh initializer during restore/inference'))
@@ -79,6 +82,10 @@ def test_new_fresh_full_resume_raw_and_initializer_boundary(tmp_path, monkeypatc
     assert finished['completed_steps'] == finished['target_steps'] == 4
     equal(expected, read_packet(resumed / 'training.pt'))
     artifact = resumed / 'adapter-v2.pt'
+    proof = verify_receipt(artifact)
+    assert proof == finished['export_v2'] and proof['policy'] == EXPORT_V2
+    assert proof['training_sha256'] == finished['FULL']['sha256']
+    assert proof['report']['num_sites'] == 2
     monkeypatch.setattr(current,'read_rows',lambda *a,**kw: pytest.fail('inference read teacher rows'))
     with open_inference(artifact,backend=current.INFERENCE,options=dict(model_dir=str(tmp_path),source_dir=str(tmp_path),device='cpu'),operation='response') as session:
         assert session.selection=='raw'

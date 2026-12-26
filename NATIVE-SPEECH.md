@@ -2,7 +2,7 @@
 
 ## Fresh joint2 speech fits
 
-The default fresh speech formulation is `particle-joint2-r16-v1`, the current leaderboard winner, on Particle Sliders core 0.17.0. Each of the 64-layer talker's Q, K, V and O projections keeps its own rank-16 down, router and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 bank. The width-128 joint2 critic treats a matched first-KF event as one position with all 5120 native acoustic features. It reads the [candidate, target, neutral] triplet in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, so the target itself scores exactly zero. The stock ParticleGAN 0.17.0 Unified v17 game applies common noise at sigma 0.15 and exports RAW weights.
+The default fresh speech formulation is `particle-joint2-r16-v1`, the current leaderboard winner, on Particle Sliders core 0.18.1. Each of the 64-layer talker's Q, K, V and O projections keeps its own rank-16 down, router and zero-initialized up (alpha 8). All branches share one width-384 mixing net and one 256×4 bank. The width-128 joint2 critic treats a matched first-KF event as one position with all 5120 native acoustic features. It reads the [candidate, target, neutral] triplet in one spectrally normalized encoder and scores `0.5 * (J(c, t, n) − J(t, c, n))`, so the target itself scores exactly zero. The stock ParticleGAN 0.18.1 Unified v20 game applies common noise at sigma 0.15 and exports RAW weights.
 
 Use the existing cache command and keep the complete output directory. Each row includes the journal record for the neutral trunk inputs, per-layer prior keys and values, attention mask and native action state. Training runs the adapted neutral trunk from that exact event and scores the original full acoustic frame against its cached positive and neutral. The thinker and its frozen prefix remain on the original path. Production loading and synthesis use the existing owned two-GPU placement and original E2/HiFT decoder.
 
@@ -19,6 +19,12 @@ config = SessionConfig("sophon_speech_joint2", "expressive-voice-v2",
 train(config, fresh_output, admission=owner, stop_after=448)
 ```
 
+Fresh joint2 fits run Export v2 at the final step using the frozen first-KF
+training pairs. Only the final RAW can receive an up-projection correction.
+Its `.export-v2.json` file records the selection and exact RAW digest.
+Preserve each `COMMIT-*.json` beside its FULL when resuming. The FULL,
+initialization and intermediate snapshots retain their training weights.
+
 The CPU fixture reproduced the trained 5120-coordinate frame bit-for-bit after RAW reload and the next update after FULL restore. A separate check using the pinned upstream talker and two BF16 Qwen3 blocks measured nonzero gradients on all eight Q/K/V/O projections. Studio deployment and a pretrained speech comparison are pending. [Native CPU receipts](docs/anima-v2-speech-native-cpu.json). Those receipts predate the joint2 port and record the cycle28 formulation.
 
 The same public render command reads the RAW backend identity. For archived reg-head FULL/RAW and older thinker cohorts, retain their original training environment or install [the previous release and its pins](https://github.com/HyperGAN/sophon-particle-sliders/tree/cd19f3c8a3d1ba13830471f1699e8336eb23d093). The instructions below document that reg-head release.
@@ -26,7 +32,7 @@ The same public render command reads the RAW backend identity. For archived reg-
 The `sophon_speech` backend produces original Sophon speech through its full
 64-layer BF16 base, frozen tag adapter and original E2/HiFT decoder. It trains
 the added reg branch, critic and 128×4 bank on full 5120-coordinate native acoustic
-responses using the stock Unified v17 recipe in ParticleGAN 0.16.0. All model-weight EMA is disabled.
+responses using the stock Unified v20 recipe in ParticleGAN 0.18.1. All model-weight EMA is disabled.
 The older tagged-text backends and their checkpoints remain separate. See the
 [speech attribution and historical notice scope](NOTICE-SPEECH.md).
 
@@ -40,7 +46,7 @@ string, configuration flag or generic training command is insufficient.
 
 Install the package's `native-speech` extra in your owned environment. This
 captured profile additionally checks exact core API bytes from
-[`317e0c1c1a234db5d440ab3fad97f50b62e0a04b`](https://github.com/HyperGAN/particle-sliders/tree/317e0c1c1a234db5d440ab3fad97f50b62e0a04b),
+[`9e3a89867cf98109c0cc8e8ef7800449697bfdd9`](https://github.com/HyperGAN/particle-sliders/tree/9e3a89867cf98109c0cc8e8ef7800449697bfdd9),
 not just a compatible version label. Its locks are
 [current_core.json](src/sophon_speech/current_core.json),
 [upstream.json](src/sophon_speech/upstream.json) and
@@ -115,8 +121,8 @@ cache FileRecord (`cache_file`, `cache_bytes`, `cache_sha256`):
 {
   "source_profile": "sophon-original-speech-reg5120-engine-v1",
   "initialization_policy": "sophon-speech-fresh-Kaiming-QR-zeroUP-bankR2std01-v1",
-  "pg_version": "0.16.0",
-  "pg_source_profile": "release-0.16.0",
+  "pg_version": "0.18.1",
+  "pg_source_profile": "release-0.18.1",
   "penalty_input_domain": "continuous",
   "ema_decay": null,
   "rank": 8,

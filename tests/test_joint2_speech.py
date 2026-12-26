@@ -1,11 +1,14 @@
 """The joint2 winner on the real journal, native trunk binding and archive readers on CPU."""
 from hashlib import sha256
+import json
 from pathlib import Path
 
 import pytest
 import torch
 from particle_sliders.joint2 import JointComparatorCritic, SharedNetProjection
-from particle_sliders.lifecycle import SessionConfig
+from particle_sliders.export_v2 import EXPORT_V2, verify_receipt
+from particle_sliders.inference import read_inference
+from particle_sliders.lifecycle import SessionConfig, read_packet
 
 from sophon_speech import cli
 from sophon_speech_v2 import backend as cycle28, joint2_backend as backend
@@ -84,6 +87,47 @@ def test_archived_cycle28_factories_stay_byte_identical():
     # Archived RAWs and FULLs bind these files' sha256 and their classes' module names.
     root = Path(cycle28.__file__).parents[1]
     assert {name: sha256((root / name).read_bytes()).hexdigest() for name in FROZEN} == FROZEN
+
+
+def test_public_delivery_only_adjusts_the_last_native_speech_export(tmp_path, fake_native):
+    config = SessionConfig("sophon_speech", "speech-v2", **options_for(tmp_path))
+    first, second = tmp_path / "first", tmp_path / "second"
+    cli.train(config, first, admission=None, stop_after=1)
+    resume = first / "FULL-000001.pt"
+    cli.train(config, second, admission=None, stop_after=2, resume=resume)
+    for folder, step in ((first, 0), (first, 1), (second, 1), (second, 2)):
+        commit = json.loads((folder / f"COMMIT-{step:06d}.json").read_text())
+        assert commit["export_policy"] == EXPORT_V2
+        raw = Path(commit["RAW"]["path"])
+        full = read_packet(commit["FULL"]["path"])["payload"]["game"]["network"]
+        deployed = read_inference(raw)["network"]
+        changed = {k for k, v in deployed.items() if not torch.equal(v, full[k])}
+        if step < 2:
+            assert not changed and "export_v2" not in commit
+            assert not raw.with_suffix(".pt.export-v2.json").exists()
+            continue
+        proof = verify_receipt(raw)
+        assert proof == commit["export_v2"]
+        assert proof["training_sha256"] == commit["FULL"]["sha256"]
+        assert proof["sha256"] == commit["RAW"]["sha256"]
+        assert proof["report"]["num_sites"] == 8
+        assert bool(changed) == (proof["status"] == "calibrated")
+        assert all(key.endswith(".up.weight") for key in changed)
+
+    marker = first / "COMMIT-000001.json"
+    receipt = json.loads(marker.read_text())
+    receipt["FULL"]["sha256"] = "0" * 64
+    marker.write_text(json.dumps(receipt))
+    with pytest.raises(ValueError, match="checksum"):
+        cli.train(config, tmp_path / "tampered", admission=None, stop_after=2, resume=resume)
+    # Unmarked archived packets keep their original export law.
+    legacy = tmp_path / "archive.pt"
+    legacy.write_bytes(resume.read_bytes())
+    old = tmp_path / "legacy"
+    cli.train(config, old, admission=None, stop_after=2, resume=legacy)
+    assert "export_v2" not in json.loads((old / "COMMIT-000002.json").read_text())
+    original = read_inference(old / "RAW-000002.pt")["network"]
+    assert all(torch.equal(value, full[k]) for k, value in original.items())
 
 
 FROZEN = {

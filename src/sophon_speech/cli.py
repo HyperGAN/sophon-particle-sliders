@@ -29,6 +29,8 @@ def train(config,output,*,admission,resume=None,stop_after=2):
     else:
         from .backend import open_training
     from .cache import record,file_record
+    from sophon_particle_sliders.delivery import export, export_policy
+    policy = export_policy(resume) if getattr(config, "backend", None) == PAIRED[FRESH] else None
     horizon = config.options.get('steps', 128)
     if type(stop_after) is not int or not 0 < stop_after <= horizon:
         raise ValueError('explicit new stop within frozen horizon required')
@@ -39,11 +41,28 @@ def train(config,output,*,admission,resume=None,stop_after=2):
         if session.game.completed_steps >= stop_after:
             raise ValueError('stop must follow the restored step')
         output.mkdir(parents=True, exist_ok=False)
+
+        def group(_, row):
+            # All variants of the same clean text share one validation fold.
+            ids = row.row.native_state.get("ids")
+            return tuple(ids) if ids is not None else row.row.input_file["sha256"]
+
         def commit():
-            completed=session.game.completed_steps
-            full=output/f'FULL-{completed:06d}.pt';raw=output/f'RAW-{completed:06d}.pt'
-            session.checkpoint(full);session.export_inference(raw,selection='raw')
-            record(output/f'COMMIT-{completed:06d}.json',dict(schema='Sophon-speech-native-exact-state-commit-v1',completed_steps=completed,FULL=file_record(full),RAW=file_record(raw),raw_selection='raw',ema_decay=None,cache=dict(path=config.options['cache_file'],bytes=config.options['cache_bytes'],sha256=config.options['cache_sha256']),initialization=session.game.backend.fresh_initialization))
+            completed = session.game.completed_steps
+            full = output / f'FULL-{completed:06d}.pt'
+            raw = output / f'RAW-{completed:06d}.pt'
+            session.checkpoint(full)
+            checkpoint = file_record(full)
+            delivery = export(session, raw, policy=policy, full=checkpoint, target=horizon, groups=group)
+            if policy:
+                delivery["export_policy"] = policy
+            record(output / f'COMMIT-{completed:06d}.json', dict(
+                schema='Sophon-speech-native-exact-state-commit-v1', completed_steps=completed,
+                FULL=checkpoint, RAW=file_record(raw), raw_selection='raw', ema_decay=None,
+                cache=dict(path=config.options['cache_file'], bytes=config.options['cache_bytes'],
+                           sha256=config.options['cache_sha256']),
+                initialization=session.game.backend.fresh_initialization, **delivery,
+            ))
         # Includes authentic initialized FULL0/RAW0 and all core RNG/optimizer0
         # before update1; resume saves its restored starting state without init.
         commit()
