@@ -19,6 +19,12 @@ config = SessionConfig("sophon_speech_joint2", "expressive-voice-v2",
 train(config, fresh_output, admission=owner, stop_after=448)
 ```
 
+Fresh joint2 fits run Export v2 at the final step using the frozen first-KF
+training pairs. Only the final RAW can receive an up-projection correction.
+Its `.export-v2.json` file records the selection and exact RAW digest.
+Preserve each `COMMIT-*.json` beside its FULL when resuming. The FULL,
+initialization and intermediate snapshots retain their training weights.
+
 The CPU fixture reproduced the trained 5120-coordinate frame bit-for-bit after RAW reload and the next update after FULL restore. A separate check using the pinned upstream talker and two BF16 Qwen3 blocks measured nonzero gradients on all eight Q/K/V/O projections. Studio deployment and a pretrained speech comparison are pending. [Native CPU receipts](docs/anima-v2-speech-native-cpu.json). Those receipts predate the joint2 port and record the cycle28 formulation.
 
 The same public render command reads the RAW backend identity. For archived reg-head FULL/RAW and older thinker cohorts, retain their original training environment or install [the previous release and its pins](https://github.com/HyperGAN/sophon-particle-sliders/tree/cd19f3c8a3d1ba13830471f1699e8336eb23d093). The instructions below document that reg-head release.
